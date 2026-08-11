@@ -1,26 +1,226 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Sri Rajarajeswara Swamy Temple, Chagallu
+   Traditional temple-inspired design tokens.
+   ------------------------------------------------------------------ */
+
+@theme {
+  /* Palette */
+  --color-saffron: #c96a18;
+  --color-saffron-deep: #a94f0b;
+  /* Hover state for the deep-saffron fill; ivory text on it stays ~7:1. */
+  --color-saffron-dark: #8f4207;
+  --color-gold: #d4a72c;
+  --color-brown: #3a2415;
+  --color-brown-soft: #5c4230;
+  --color-cream: #fff8e8;
+  --color-ivory: #fffcf5;
+  --color-red-muted: #8b2e22;
+
+  /* Typography */
+  --font-display: var(--font-playfair), "Cormorant Garamond", Georgia, serif;
+  --font-serif-alt: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-telugu: var(--font-noto-telugu), "Noto Sans Telugu", sans-serif;
+  --font-telugu-serif: var(--font-noto-telugu-serif), "Noto Serif Telugu", serif;
+
+  /* Motion */
+  --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: var(--color-ivory);
+  --foreground: var(--color-brown);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  min-width: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  /* Offset for the sticky header when jumping to #sections */
+  scroll-padding-top: 5.5rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  /* Guarantee no horizontal scrolling on any viewport */
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Telugu text gets its own face and a little extra line height, because
+   the script stacks matras above and below the baseline. */
+:lang(te),
+.te {
+  font-family: var(--font-telugu);
+  line-height: 1.75;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.te-serif {
+  font-family: var(--font-telugu-serif);
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+/* Devanagari lines (ॐ नमः शिवाय) render acceptably from the Noto Telugu
+   stack's fallbacks; keep them on the system serif for correct shaping. */
+.devanagari {
+  font-family: "Noto Serif Devanagari", "Nirmala UI", "Mangal", serif;
+}
+
+/* ---------------- Focus & accessibility ---------------- */
+
+:focus-visible {
+  outline: 3px solid var(--color-saffron);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -100px;
+  z-index: 100;
+  background: var(--color-brown);
+  color: var(--color-cream);
+  padding: 0.85rem 1.25rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+  font-size: 0.95rem;
+  transition: top 0.2s var(--ease-calm);
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-gold) 45%, transparent);
+  color: var(--color-brown);
+}
+
+/* ---------------- Ornament & texture ---------------- */
+
+/* A very quiet paper-warmth wash used behind full-width sections. */
+.bg-temple-wash {
+  background-image:
+    radial-gradient(
+      ellipse 80% 60% at 50% 0%,
+      color-mix(in srgb, var(--color-gold) 12%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(var(--color-cream), var(--color-ivory));
+}
+
+.rule-gold {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-gold) 60%, transparent) 20%,
+    color-mix(in srgb, var(--color-gold) 60%, transparent) 80%,
+    transparent
+  );
+}
+
+/* ---------------- Card surfaces ----------------
+   One treatment for every card on the site: 16px radius, a hairline gold
+   border and a soft, low shadow. Sections use these rather than inventing
+   their own radius/shadow combinations. */
+
+.card {
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 28%, transparent);
+  background-color: var(--color-ivory);
+  box-shadow:
+    0 1px 2px rgba(58, 36, 21, 0.04),
+    0 10px 28px -22px rgba(58, 36, 21, 0.5);
+}
+
+/* Slightly recessed variant for panels that sit on ivory backgrounds. */
+.card-muted {
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 28%, transparent);
+  background-color: color-mix(in srgb, var(--color-cream) 70%, var(--color-ivory));
+  box-shadow: 0 1px 2px rgba(58, 36, 21, 0.03);
+}
+
+.card-interactive {
+  transition:
+    transform 0.35s var(--ease-calm),
+    box-shadow 0.35s var(--ease-calm),
+    border-color 0.35s var(--ease-calm);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-interactive:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.card-interactive:hover {
+  border-color: color-mix(in srgb, var(--color-gold) 55%, transparent);
+  box-shadow:
+    0 2px 4px rgba(58, 36, 21, 0.05),
+    0 16px 34px -24px rgba(58, 36, 21, 0.6);
+}
+
+/* ---------------- Motion ---------------- */
+
+/* Scoped to [data-js] so that with JavaScript disabled — where nothing would
+   ever flip data-visible — every section simply renders visible. */
+[data-js="true"] .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s var(--ease-calm),
+    transform 0.9s var(--ease-calm);
+  will-change: opacity, transform;
+}
+
+[data-js="true"] .reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-drift {
+  animation: drift 7s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  [data-js="true"] .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }
